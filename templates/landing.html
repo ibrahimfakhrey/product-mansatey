@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}منصتي — احسب تكلفة منتجاتك وحدد سعرك الصحيح{% endblock %}
+
+{% block content %}
+<header class="relative z-20">
+  <div class="max-w-7xl mx-auto py-5 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2">
+      <div class="w-10 h-10 rounded-xl bg-navy-600 flex items-center justify-center text-white font-bold">م</div>
+      <span class="text-navy-700 font-bold text-xl">منصتي</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-gray-600">
+      <a href="#features" class="hover:text-navy-700">المميزات</a>
+      <a href="#how" class="hover:text-navy-700">كيف يعمل</a>
+      <a href="#pricing" class="hover:text-navy-700">الأسعار</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('auth.login') }}" class="btn-secondary text-sm" style="padding: .5rem 1rem;">تسجيل الدخول</a>
+      <a href="{{ url_for('auth.register') }}" class="btn-primary text-sm" style="padding: .5rem 1rem;">ابدأ مجاناً</a>
+    </div>
+  </div>
+</header>
+
+<section class="relative pt-12 pb-20 -mx-4 sm:-mx-6 lg:-mx-8">
+  <div class="max-w-5xl mx-auto px-4 text-center">
+    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sky-50 border border-sky-100 text-sky-700 text-sm font-semibold mb-8">
+      <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+      منظومة متكاملة لإدارة تكلفة المنتجات
+    </div>
+    <h1 class="text-5xl md:text-7xl font-extrabold text-navy-700 leading-tight mb-6">
+      احسب تكلفة منتجاتك
+      <br />
+      <span class="text-sky-500">بدقة لا مثيل لها</span>
+    </h1>
+    <p class="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed">
+      نظام منصتي يحسب تكلفة كل منتج تلقائياً من أسعار الخامات ووصفاتك،
+      ويحدد لك سعر البيع الصحيح بنسبة الربح التي تريدها — بدون أخطاء يدوية.
+    </p>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
+      <a href="{{ url_for('auth.register') }}" class="btn-primary text-base inline-flex items-center gap-2">
+        <span>ابدأ تجربتك المجانية</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l-5 5 5 5"/></svg>
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn-secondary text-base">تسجيل الدخول</a>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto pt-8 border-t border-gray-100">
+      <div>
+        <div class="text-3xl font-bold text-navy-700">24/7</div>
+        <div class="text-sm text-gray-500 mt-1">متاح دائماً</div>
+      </div>
+      <div>
+        <div class="text-3xl font-bold text-navy-700">99%</div>
+        <div class="text-sm text-gray-500 mt-1">دقة الحسابات</div>
+      </div>
+      <div>
+        <div class="text-3xl font-bold text-navy-700">٤</div>
+        <div class="text-sm text-gray-500 mt-1">موديولات أساسية</div>
+      </div>
+      <div>
+        <div class="text-3xl font-bold text-navy-700">+100</div>
+        <div class="text-sm text-gray-500 mt-1">منتج قابل للإدارة</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="py-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-14">
+      <h2 class="text-3xl md:text-4xl font-bold text-navy-700 mb-4">كل ما تحتاجه لتسعير منتجاتك بدقة</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">نظام مصمم خصيصاً لأصحاب المحلات والورش والمصانع الصغيرة</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      {% set features = [
+        ('إدارة الخامات', 'أضف خاماتك مرة واحدة بأسعارها ووحداتها، ويحسب النظام تلقائياً تكلفة الوحدة لكل خامة.', 'M20 7L9 18l-5-5'),
+        ('وصفات المنتجات', 'حدد مكونات كل منتج بالكميات والوحدات. النظام يدعم التحويل بين الكجم والجرام واللتر والمل.', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2'),
+        ('حساب تلقائي', 'احصل على إجمالي التكلفة وسعر البيع المقترح وصافي الربح فوراً عند بناء الوصفة.', 'M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z'),
+        ('إعادة حساب تلقائية', 'عند تغيير سعر أي خامة، يعيد النظام حساب جميع المنتجات المرتبطة فوراً دون تدخل يدوي.', 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'),
+        ('تكاليف إضافية', 'أضف تكاليف ثابتة أو نسب مئوية (كهرباء، تعبئة، شحن) ليعكس السعر تكلفتك الحقيقية.', 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1'),
+        ('متعدد العملات', 'دعم الجنيه المصري والريال السعودي والدرهم والدولار واليورو — تختار العملة التي تناسبك.', 'M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z'),
+      ] %}
+      {% for title, desc, icon in features %}
+      <div class="card p-7 hover:shadow-soft transition">
+        <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-500 flex items-center justify-center mb-5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ icon }}"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-navy-700 mb-2">{{ title }}</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="how" class="py-20 bg-white -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-14">
+      <h2 class="text-3xl md:text-4xl font-bold text-navy-700 mb-4">كيف يعمل النظام؟</h2>
+      <p class="text-gray-600">٤ خطوات بسيطة من الخامة إلى السعر</p>
+    </div>
+    <div class="grid md:grid-cols-4 gap-6">
+      {% set steps = [
+        ('1','سجل شركتك','أنشئ حسابك مجاناً في أقل من دقيقة'),
+        ('2','أضف الخامات','الاسم والوحدة والسعر — والنظام يحسب تكلفة الوحدة'),
+        ('3','ابن الوصفات','اختر المكونات وحدد الكميات لكل منتج'),
+        ('4','احصل على السعر','التكلفة وسعر البيع وصافي الربح فوراً'),
+      ] %}
+      {% for n, t, d in steps %}
+      <div class="text-center">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-navy-600 text-white text-xl font-bold flex items-center justify-center mb-4 shadow-soft">{{ n }}</div>
+        <h4 class="font-bold text-navy-700 mb-2">{{ t }}</h4>
+        <p class="text-sm text-gray-600">{{ d }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="py-20">
+  <div class="max-w-3xl mx-auto text-center">
+    <h2 class="text-3xl md:text-4xl font-bold text-navy-700 mb-4">جاهز للبدء؟</h2>
+    <p class="text-gray-600 mb-8">سجل شركتك الآن وابدأ في إدارة تكاليف منتجاتك بدقة احترافية.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn-primary text-base inline-flex items-center gap-2">
+      ابدأ مجاناً
+    </a>
+  </div>
+</section>
+
+<footer class="py-10 border-t border-gray-100 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto text-center text-sm text-gray-500">
+    © 2026 منصتي — Manasety Software & AI Solutions
+  </div>
+</footer>
+{% endblock %}

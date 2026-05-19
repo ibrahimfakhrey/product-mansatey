@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}{% if product %}تعديل{% else %}منتج جديد{% endif %} — منصتي{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+  <div class="mb-6">
+    <a href="{{ url_for('products.list_view') }}" class="text-sm text-sky-600 font-semibold">← الرجوع للمنتجات</a>
+    <h1 class="text-3xl font-bold text-navy-700 mt-2">
+      {% if product %}تعديل المنتج{% else %}إضافة منتج جديد{% endif %}
+    </h1>
+  </div>
+
+  {% if not materials %}
+    <div class="card p-8 text-center">
+      <p class="text-gray-600 mb-4">لا توجد خامات نشطة بعد. يجب إضافة الخامات أولاً قبل بناء المنتجات.</p>
+      <a href="{{ url_for('materials.new_view') }}" class="btn-primary inline-block">+ أضف خامة</a>
+    </div>
+  {% else %}
+
+  <form method="post" id="product-form" class="space-y-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div class="card p-7">
+      <h2 class="font-bold text-navy-700 mb-4">بيانات المنتج</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-navy-700 mb-2">اسم المنتج</label>
+          <input type="text" name="name" value="{{ product.name if product else '' }}" class="input-base" placeholder="مثال: كيك شوكولاتة" required />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-navy-700 mb-2">الوصف (اختياري)</label>
+          <input type="text" name="description" value="{{ product.description or '' if product else '' }}" class="input-base" placeholder="وصف موجز" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-7">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-bold text-navy-700">المكونات (الوصفة)</h2>
+        <button type="button" id="add-row" class="btn-secondary !py-2 !px-4 text-sm">+ مكون</button>
+      </div>
+
+      <div id="recipes-container" class="space-y-3">
+        {% set existing = product.recipes if product else [] %}
+        {% if existing %}
+          {% for r in existing %}
+            <div class="recipe-row grid grid-cols-12 gap-3 items-end p-3 bg-gray-50 rounded-xl">
+              <div class="col-span-12 md:col-span-5">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">الخامة</label>
+                <select name="material_id" class="input-base material-select" required>
+                  <option value="">اختر خامة</option>
+                  {% for m in materials %}
+                    <option value="{{ m.id }}" data-unit="{{ m.purchase_unit }}" data-cat="{{ m.category }}" {% if m.id == r.material_id %}selected{% endif %}>
+                      {{ m.name }} ({{ unit_labels[m.purchase_unit] }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-span-6 md:col-span-3">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">الكمية</label>
+                <input type="number" step="0.0001" min="0" name="used_quantity" value="{{ r.used_quantity }}" class="input-base" required />
+              </div>
+              <div class="col-span-5 md:col-span-3">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">الوحدة</label>
+                <select name="used_unit" class="input-base unit-select" required>
+                  {% for u in units %}
+                    <option value="{{ u }}" data-cat="{{ {'kg':'weight','gram':'weight','liter':'volume','ml':'volume','piece':'count'}[u] }}" {% if u == r.used_unit %}selected{% endif %}>
+                      {{ unit_labels[u] }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-span-1">
+                <button type="button" class="remove-row btn-danger !p-2 w-full">✕</button>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="recipe-row grid grid-cols-12 gap-3 items-end p-3 bg-gray-50 rounded-xl">
+            <div class="col-span-12 md:col-span-5">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">الخامة</label>
+              <select name="material_id" class="input-base material-select" required>
+                <option value="">اختر خامة</option>
+                {% for m in materials %}
+                  <option value="{{ m.id }}" data-unit="{{ m.purchase_unit }}" data-cat="{{ m.category }}">{{ m.name }} ({{ unit_labels[m.purchase_unit] }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-span-6 md:col-span-3">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">الكمية</label>
+              <input type="number" step="0.0001" min="0" name="used_quantity" class="input-base" required />
+            </div>
+            <div class="col-span-5 md:col-span-3">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">الوحدة</label>
+              <select name="used_unit" class="input-base unit-select" required>
+                {% for u in units %}
+                  <option value="{{ u }}" data-cat="{{ {'kg':'weight','gram':'weight','liter':'volume','ml':'volume','piece':'count'}[u] }}">{{ unit_labels[u] }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-span-1">
+              <button type="button" class="remove-row btn-danger !p-2 w-full">✕</button>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card p-7">
+      <h2 class="font-bold text-navy-700 mb-4">التكاليف والربح</h2>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-navy-700 mb-2">تكلفة إضافية ثابتة</label>
+          <input type="number" step="0.01" min="0" name="additional_cost_fixed" value="{{ product.additional_cost_fixed if product else 0 }}" class="input-base" />
+          <p class="text-xs text-gray-500 mt-1">كهرباء، تعبئة، إلخ</p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-navy-700 mb-2">تكلفة إضافية (%)</label>
+          <input type="number" step="0.01" min="0" name="additional_cost_pct" value="{{ product.additional_cost_pct if product else 0 }}" class="input-base" />
+          <p class="text-xs text-gray-500 mt-1">نسبة من تكلفة الخامات</p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-navy-700 mb-2">نسبة الربح (%)</label>
+          <input type="number" step="0.01" min="0" name="profit_percentage" value="{{ product.profit_percentage if product else default_profit }}" class="input-base" required />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button type="submit" class="btn-primary">حفظ المنتج</button>
+      <a href="{{ url_for('products.list_view') }}" class="btn-secondary">إلغاء</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function syncUnitOptions(row) {
+    const matSel = row.querySelector('.material-select');
+    const unitSel = row.querySelector('.unit-select');
+    const opt = matSel.selectedOptions[0];
+    if (!opt || !opt.dataset.cat) return;
+    const cat = opt.dataset.cat;
+    let firstAllowed = null;
+    Array.from(unitSel.options).forEach(o => {
+      const allowed = (o.dataset.cat === cat);
+      o.hidden = !allowed;
+      o.disabled = !allowed;
+      if (allowed && firstAllowed === null) firstAllowed = o.value;
+    });
+    if (unitSel.selectedOptions[0] && unitSel.selectedOptions[0].disabled && firstAllowed) {
+      unitSel.value = firstAllowed;
+    }
+  }
+
+  function attachRow(row) {
+    row.querySelector('.material-select').addEventListener('change', () => syncUnitOptions(row));
+    row.querySelector('.remove-row').addEventListener('click', () => {
+      const rows = document.querySelectorAll('.recipe-row');
+      if (rows.length > 1) row.remove();
+    });
+    syncUnitOptions(row);
+  }
+
+  document.querySelectorAll('.recipe-row').forEach(attachRow);
+
+  document.getElementById('add-row')?.addEventListener('click', () => {
+    const container = document.getElementById('recipes-container');
+    const first = container.querySelector('.recipe-row');
+    const clone = first.cloneNode(true);
+    clone.querySelectorAll('input, select').forEach(el => {
+      if (el.tagName === 'INPUT') el.value = '';
+      if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    });
+    container.appendChild(clone);
+    attachRow(clone);
+  });
+</script>
+{% endblock %}

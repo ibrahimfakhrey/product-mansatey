@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — منصتي{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+  <div class="mb-6">
+    <a href="{{ url_for('products.list_view') }}" class="text-sm text-sky-600 font-semibold">← الرجوع للمنتجات</a>
+    <div class="flex items-start justify-between mt-2">
+      <div>
+        <h1 class="text-3xl font-bold text-navy-700">{{ product.name }}</h1>
+        {% if product.description %}<p class="text-gray-600 mt-1">{{ product.description }}</p>{% endif %}
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="{{ url_for('products.edit_view', product_id=product.id) }}" class="btn-secondary !py-2 !px-4 text-sm">تعديل</a>
+        <form method="post" action="{{ url_for('products.delete_view', product_id=product.id) }}" onsubmit="return confirm('متأكد من إيقاف هذا المنتج؟')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn-danger !py-2 !px-4 text-sm">إيقاف</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-5 mb-6">
+    <div class="card p-6 bg-gradient-to-br from-navy-600 to-navy-700 text-white lg:col-span-2">
+      <div class="flex items-center gap-2 text-xs opacity-80 mb-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/></svg>
+        سعر البيع المقترح
+      </div>
+      <div class="text-5xl font-bold mb-2">{{ '%.2f'|format(totals.selling_price) }} <span class="text-2xl opacity-80">{{ settings.currency_symbol }}</span></div>
+      <div class="text-sm opacity-80">صافي ربح: {{ '%.2f'|format(totals.net_profit) }} {{ settings.currency_symbol }} ({{ '%.0f'|format(product.profit_percentage) }}%)</div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="card p-5">
+        <div class="text-xs text-gray-500 mb-1">تكلفة الخامات</div>
+        <div class="text-xl font-bold text-navy-700">{{ '%.2f'|format(totals.material_total) }} {{ settings.currency_symbol }}</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs text-gray-500 mb-1">تكلفة إضافية</div>
+        <div class="text-xl font-bold text-navy-700">{{ '%.2f'|format(totals.additional) }} {{ settings.currency_symbol }}</div>
+        <div class="text-xs text-gray-500 mt-1">{{ '%.2f'|format(product.additional_cost_fixed) }} + ({{ '%.0f'|format(product.additional_cost_pct) }}% من الخامات)</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs text-gray-500 mb-1">إجمالي التكلفة</div>
+        <div class="text-xl font-bold text-sky-700">{{ '%.2f'|format(totals.total_cost) }} {{ settings.currency_symbol }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100">
+      <h2 class="font-bold text-navy-700">مكونات الوصفة</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-right">
+        <thead class="bg-navy-50 text-navy-700 text-sm">
+          <tr>
+            <th class="px-6 py-3 font-semibold">المكون</th>
+            <th class="px-6 py-3 font-semibold">الكمية المستخدمة</th>
+            <th class="px-6 py-3 font-semibold">تكلفة الوحدة</th>
+            <th class="px-6 py-3 font-semibold">التكلفة</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for item in totals.breakdown %}
+            <tr>
+              <td class="px-6 py-4 font-semibold text-navy-700">{{ item.material.name }}</td>
+              <td class="px-6 py-4 text-sm">{{ '%.2f'|format(item.recipe.used_quantity) }} {{ unit_labels[item.recipe.used_unit] }}</td>
+              <td class="px-6 py-4 text-sm text-gray-600">{{ '%.4f'|format(item.material.unit_cost) }} / {{ unit_labels[item.material.purchase_unit] }}</td>
+              <td class="px-6 py-4 font-semibold text-sky-700">{{ '%.4f'|format(item.cost) }} {{ settings.currency_symbol }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="bg-gray-50 font-bold text-navy-700">
+          <tr>
+            <td class="px-6 py-4" colspan="3">المجموع</td>
+            <td class="px-6 py-4">{{ '%.4f'|format(totals.material_total) }} {{ settings.currency_symbol }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
