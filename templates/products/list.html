@@ -10,42 +10,113 @@
   <a href="{{ url_for('products.new_view') }}" class="btn-primary !py-2 !px-4 text-sm">+ منتج جديد</a>
 </div>
 
+<div class="card p-5 mb-5">
+  <div class="flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex-1 min-w-[220px]">
+      <label class="block text-xs font-semibold text-gray-600 mb-1">بحث عن منتج</label>
+      <input type="text" id="product-search" class="input-base" autocomplete="off" placeholder="اكتب اسم المنتج..." />
+    </div>
+    <button type="button" id="toggle-categories" class="btn-secondary !py-2 !px-4 text-sm self-end">إدارة المجموعات</button>
+  </div>
+
+  <div id="categories-panel" class="hidden mt-4 pt-4 border-t border-gray-100">
+    <form method="post" action="{{ url_for('products.category_create') }}" class="flex items-end gap-2 mb-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="flex-1">
+        <label class="block text-xs font-semibold text-gray-600 mb-1">إضافة مجموعة جديدة</label>
+        <input type="text" name="name" class="input-base" placeholder="مثلاً: عصائر، حلويات..." required />
+      </div>
+      <button type="submit" class="btn-primary !py-2 !px-4 text-sm">+ إضافة</button>
+    </form>
+
+    {% if categories %}
+      <div class="flex flex-wrap gap-2">
+        {% for c in categories %}
+          <div class="inline-flex items-center gap-2 bg-sky-50 text-sky-700 rounded-full px-3 py-1 text-sm">
+            <span class="font-semibold">{{ c.name }}</span>
+            <span class="text-xs opacity-70">({{ c.products|selectattr('is_active')|list|length }})</span>
+            <form method="post" action="{{ url_for('products.category_delete', category_id=c.id) }}" onsubmit="return confirm('حذف هذه المجموعة؟ المنتجات لن تُحذف.')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="text-red-500 hover:text-red-700 font-bold leading-none" title="حذف">✕</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-xs text-gray-500">لا توجد مجموعات بعد. أنشئ مجموعة لتنظيم منتجاتك (مثلاً: عصائر).</p>
+    {% endif %}
+  </div>
+
+  {% if categories %}
+    <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-100" id="category-filters">
+      <button type="button" data-cat="all" class="cat-filter pill bg-navy-600 text-white">الكل</button>
+      {% for c in categories %}
+        <button type="button" data-cat="{{ c.id }}" class="cat-filter pill bg-gray-100 text-gray-700 hover:bg-sky-50">{{ c.name }}</button>
+      {% endfor %}
+      <button type="button" data-cat="none" class="cat-filter pill bg-gray-100 text-gray-700 hover:bg-sky-50">بدون مجموعة</button>
+    </div>
+  {% endif %}
+</div>
+
 {% if rows %}
-  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+  <div id="products-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
     {% for row in rows %}
       {% set p = row.product %}{% set t = row.totals %}
-      <a href="{{ url_for('products.detail_view', product_id=p.id) }}" class="card p-6 hover:shadow-soft transition group block">
-        <div class="flex items-start justify-between mb-4">
-          <div>
-            <h3 class="font-bold text-navy-700 text-lg group-hover:text-sky-600">{{ p.name }}</h3>
-            <p class="text-xs text-gray-500 mt-1">{{ p.recipes|length }} مكون</p>
+      <div class="product-card card overflow-hidden hover:shadow-soft transition group"
+           data-name="{{ p.name|lower }}"
+           data-cat="{{ p.category_id or 'none' }}">
+        <a href="{{ url_for('products.detail_view', product_id=p.id) }}" class="block p-6">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-navy-700 text-lg group-hover:text-sky-600">{{ p.name }}</h3>
+              <p class="text-xs text-gray-500 mt-1">{{ p.recipes|length }} مكون</p>
+            </div>
+            <div class="pill bg-sky-50 text-sky-700">{{ '%.0f'|format(p.profit_percentage) }}% ربح</div>
           </div>
-          <div class="pill bg-sky-50 text-sky-700">{{ '%.0f'|format(p.profit_percentage) }}% ربح</div>
-        </div>
 
-        <div class="space-y-2 text-sm">
-          <div class="flex justify-between">
-            <span class="text-gray-500">تكلفة الخامات</span>
-            <span class="font-semibold">{{ '%.2f'|format(t.material_total) }}</span>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-500">تكلفة الخامات</span>
+              <span class="font-semibold">{{ '%.2f'|format(t.material_total) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">إضافي</span>
+              <span class="font-semibold">{{ '%.2f'|format(t.additional) }}</span>
+            </div>
+            <div class="flex justify-between border-t border-gray-100 pt-2">
+              <span class="text-gray-500">التكلفة الإجمالية</span>
+              <span class="font-bold text-navy-700">{{ '%.2f'|format(t.total_cost) }} {{ settings.currency_symbol }}</span>
+            </div>
           </div>
-          <div class="flex justify-between">
-            <span class="text-gray-500">إضافي</span>
-            <span class="font-semibold">{{ '%.2f'|format(t.additional) }}</span>
-          </div>
-          <div class="flex justify-between border-t border-gray-100 pt-2">
-            <span class="text-gray-500">التكلفة الإجمالية</span>
-            <span class="font-bold text-navy-700">{{ '%.2f'|format(t.total_cost) }} {{ settings.currency_symbol }}</span>
-          </div>
-        </div>
+        </a>
 
-        <div class="mt-4 -mx-6 -mb-6 bg-gradient-to-l from-navy-600 to-navy-700 text-white px-6 py-4 rounded-b-2xl">
+        <form method="post"
+              action="{{ url_for('products.set_category', product_id=p.id) }}"
+              class="inline-cat-form flex items-center gap-2 px-6 py-2 border-t border-gray-100 bg-gray-50 text-xs">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <span class="text-gray-500 font-semibold">المجموعة:</span>
+          <select name="category_id"
+                  class="flex-1 bg-transparent border-0 text-sm font-semibold text-sky-700 cursor-pointer focus:outline-none py-1 -mx-1">
+            <option value="">— بدون —</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {% if p.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+          <span class="cat-saved hidden text-emerald-600 font-semibold">✓</span>
+        </form>
+
+        <a href="{{ url_for('products.detail_view', product_id=p.id) }}"
+           class="block bg-gradient-to-l from-navy-600 to-navy-700 text-white px-6 py-4">
           <div class="flex items-center justify-between">
             <span class="text-xs opacity-80">سعر البيع المقترح</span>
             <span class="font-bold text-lg">{{ '%.2f'|format(t.selling_price) }} {{ settings.currency_symbol }}</span>
           </div>
-        </div>
-      </a>
+        </a>
+      </div>
     {% endfor %}
+  </div>
+  <div id="empty-search" class="hidden card p-10 text-center mt-4">
+    <p class="text-gray-500 text-sm">لا توجد منتجات مطابقة.</p>
   </div>
 {% else %}
   <div class="card p-16 text-center">
@@ -57,4 +128,72 @@
     <a href="{{ url_for('products.new_view') }}" class="btn-primary inline-block !py-2 !px-5 text-sm">+ إضافة أول منتج</a>
   </div>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const searchInput = document.getElementById('product-search');
+  const cards = Array.from(document.querySelectorAll('.product-card'));
+  const emptyMsg = document.getElementById('empty-search');
+  const togglePanel = document.getElementById('toggle-categories');
+  const panel = document.getElementById('categories-panel');
+  let activeCat = 'all';
+
+  togglePanel?.addEventListener('click', () => {
+    panel.classList.toggle('hidden');
+  });
+
+  function applyFilter() {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    let visible = 0;
+    cards.forEach(c => {
+      const nameOk = !q || c.dataset.name.includes(q);
+      const catOk = (activeCat === 'all') || (c.dataset.cat === activeCat);
+      const show = nameOk && catOk;
+      c.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    if (emptyMsg) emptyMsg.classList.toggle('hidden', visible !== 0 || cards.length === 0);
+  }
+
+  searchInput?.addEventListener('input', applyFilter);
+
+  document.querySelectorAll('.cat-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('.cat-filter').forEach(b => {
+        b.classList.remove('bg-navy-600', 'text-white');
+        b.classList.add('bg-gray-100', 'text-gray-700');
+      });
+      btn.classList.add('bg-navy-600', 'text-white');
+      btn.classList.remove('bg-gray-100', 'text-gray-700');
+      applyFilter();
+    });
+  });
+
+  document.querySelectorAll('.inline-cat-form').forEach(form => {
+    const select = form.querySelector('select[name="category_id"]');
+    const check = form.querySelector('.cat-saved');
+    const card = form.closest('.product-card');
+    select?.addEventListener('change', async () => {
+      const data = new FormData(form);
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'X-Requested-With': 'fetch' },
+        credentials: 'same-origin',
+      });
+      if (res.ok) {
+        if (card) card.dataset.cat = select.value || 'none';
+        if (check) {
+          check.classList.remove('hidden');
+          setTimeout(() => check.classList.add('hidden'), 1200);
+        }
+        applyFilter();
+      } else {
+        alert('تعذّر حفظ المجموعة.');
+      }
+    });
+  });
+</script>
 {% endblock %}

@@ -1,6 +1,15 @@
 from flask import Flask
+from sqlalchemy import inspect, text
 from config import Config
 from extensions import db, login_manager, csrf
+
+
+def _ensure_product_category_column():
+    inspector = inspect(db.engine)
+    cols = {c["name"] for c in inspector.get_columns("products")}
+    if "category_id" not in cols:
+        with db.engine.begin() as conn:
+            conn.execute(text("ALTER TABLE products ADD COLUMN category_id INTEGER REFERENCES product_categories(id) ON DELETE SET NULL"))
 
 
 def create_app():
@@ -26,6 +35,7 @@ def create_app():
     with app.app_context():
         import models  # noqa: F401  (register models with SQLAlchemy)
         db.create_all()
+        _ensure_product_category_column()
 
     return app
 

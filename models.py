@@ -39,6 +39,7 @@ class Company(db.Model):
     users = db.relationship("User", backref="company", lazy=True, cascade="all, delete-orphan")
     materials = db.relationship("Material", backref="company", lazy=True, cascade="all, delete-orphan")
     products = db.relationship("Product", backref="company", lazy=True, cascade="all, delete-orphan")
+    product_categories = db.relationship("ProductCategory", backref="company", lazy=True, cascade="all, delete-orphan")
     settings = db.relationship("PricingSettings", backref="company", uselist=False, cascade="all, delete-orphan")
 
 
@@ -89,10 +90,23 @@ class Material(db.Model):
         return unit_category(self.purchase_unit)
 
 
+class ProductCategory(db.Model):
+    __tablename__ = "product_categories"
+    id = db.Column(db.Integer, primary_key=True)
+    company_id = db.Column(db.Integer, db.ForeignKey("companies.id"), nullable=False, index=True)
+    name = db.Column(db.String(80), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    products = db.relationship("Product", backref="category", lazy=True)
+
+    __table_args__ = (UniqueConstraint("company_id", "name", name="uq_category_company_name"),)
+
+
 class Product(db.Model):
     __tablename__ = "products"
     id = db.Column(db.Integer, primary_key=True)
     company_id = db.Column(db.Integer, db.ForeignKey("companies.id"), nullable=False, index=True)
+    category_id = db.Column(db.Integer, db.ForeignKey("product_categories.id", ondelete="SET NULL"), nullable=True, index=True)
     name = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text)
     additional_cost_fixed = db.Column(db.Numeric(12, 4), default=0, nullable=False)
